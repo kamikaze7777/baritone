@@ -1,14 +1,32 @@
-image: java:8
+image: eclipse-temurin:25-jdk
+
+stages:
+  - test
+  - build
+
+cache:
+  key:
+    files:
+      - gradle/wrapper/gradle-wrapper.properties
+  paths:
+    - .gradle/caches/
+    - .gradle/wrapper/
 
 before_script:
-  - which java
-  - which javac
+  - java -version
+  - chmod +x ./gradlew
+
+test:
+  stage: test
+  script:
+    - ./gradlew --no-daemon test
 
 build:
+  stage: build
   script:
-    - ./gradlew build
-    - ./gradlew build -Pbaritone.forge_build
+    - ./gradlew --no-daemon clean build
   artifacts:
     paths:
-      - dist/*
+      - dist/
+      - mapping/
     expire_in: 1 week
